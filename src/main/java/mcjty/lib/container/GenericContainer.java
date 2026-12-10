@@ -22,6 +22,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.Container;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -206,6 +207,17 @@ public class GenericContainer extends AbstractContainerMenu implements IGenericC
             }
         }
         return null;
+    }
+
+    @Override
+    public OptionalInt findSlot(Container inventory, int index) {
+        if (inventory == player.getInventory()) {
+            Slot slot = getSlotByInventoryAndIndex(ContainerFactory.CONTAINER_PLAYER, index);
+            if (slot != null) {
+                return OptionalInt.of(slot.index);
+            }
+        }
+        return super.findSlot(inventory, index);
     }
 
     @Override
