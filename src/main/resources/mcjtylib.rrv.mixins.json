@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "mcjty.lib.compat.rrv.mixin",
+  "plugin": "mcjty.lib.compat.rrv.mixin.RrvMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "RrvCraftingRecipeMixin",
+    "RrvRecipeScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
