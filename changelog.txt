@@ -1,4 +1,5 @@
 26.1.2-10.0.6-fabric:
+- Added Reliable Recipe Viewer support for McJtyLib screens and recipe transfers in supported mods
 - Enabled in-game manuals and context help with Patchouli installed.
 
 26.1.2-10.0.5-fabric:

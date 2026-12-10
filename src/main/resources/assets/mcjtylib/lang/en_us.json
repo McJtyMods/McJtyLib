@@ -1,4 +1,5 @@
 {
+  "mcjtylib.rrv.copy_recipe": "Copy recipe",
     "_comment": "Keys",
     "key.categories.mcjtylib": "McJtyLib",
     "key.openManual": "Open Manual"

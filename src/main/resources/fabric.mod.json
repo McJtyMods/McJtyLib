@@ -9,12 +9,13 @@
   "license": ["MIT", "LGPL-2.1-only"],
   "environment": "*",
   "entrypoints": {
+    "rrv_client": ["mcjty.lib.compat.rrv.McJtyLibRrvPlugin"],
     "main": ["mcjty.lib.McJtyLib"],
     "client": ["mcjty.lib.setup.ClientSetup"],
     "theoneprobe": ["mcjty.lib.compat.theoneprobe.TOPCompatibility"]
   },
   "accessWidener": "mcjtylib.accesswidener",
-  "mixins": ["mcjtylib.mixins.json"],
+  "mixins": ["mcjtylib.mixins.json", {"config": "mcjtylib.rrv.mixins.json", "environment": "client"}],
   "depends": {"fabricloader": ">=0.19.3", "minecraft": "=26.1.2", "java": ">=25", "fabric-api": ">=0.155.3+26.1.2", "forgeconfigapiport": ">=26.1.5", "team_reborn_energy": ">=5.0.0"},
-  "suggests": {"theoneprobe": "*", "jei": "*"}
+  "suggests": {"theoneprobe": "*", "jei": "*", "rrv": ">=9.0.3 <10.0.0"}
 }
