@@ -246,10 +246,24 @@ public class BaseBlock extends Block implements WailaInfoProvider, TOPInfoProvid
             if (checkAccess(world, player, te)) {
                 return true;
             }
-            player.openMenu(h, buf -> {
-                buf.writeBlockPos(te.getBlockPos());
-                if (h instanceof DefaultContainerProvider<?> provider) {
-                    provider.writeExtraData(buf, te);
+            player.openMenu(new MenuProvider() {
+                @Override
+                public void writeClientSideData(net.minecraft.server.level.ServerPlayer sp, net.minecraft.world.inventory.AbstractContainerMenu menu, net.minecraft.network.RegistryFriendlyByteBuf buf) {
+                    buf.writeBlockPos(te.getBlockPos());
+                    if (h instanceof DefaultContainerProvider<?> provider) {
+                        provider.writeExtraData(buf, te);
+                    }
+                }
+
+                @Nonnull
+                @Override
+                public Component getDisplayName() {
+                    return h.getDisplayName();
+                }
+
+                @Override
+                public net.minecraft.world.inventory.@Nullable AbstractContainerMenu createMenu(int id, @Nonnull net.minecraft.world.entity.player.Inventory inventory, @Nonnull Player p) {
+                    return h.createMenu(id, inventory, p);
                 }
             });
             return true;

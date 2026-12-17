@@ -3,7 +3,7 @@ package mcjty.lib.builder;
 import mcjty.lib.compat.theoneprobe.McJtyLibTOPDriver;
 import mcjty.lib.compat.theoneprobe.TOPDriver;
 import mcjty.lib.gui.ManualEntry;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -15,7 +15,7 @@ public class BlockBuilder {
             .mapColor(MapColor.METAL)
             .strength(2.0f)
             .requiresCorrectToolForDrops()
-            .sound(SoundType.METAL);
+            .sound(BlockSoundSets.METAL);
 
     private BlockBehaviour.Properties properties = standardProperties();
     private boolean infusable = false;
@@ -26,7 +26,7 @@ public class BlockBuilder {
 
     public static BlockBehaviour.Properties standardProperties() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0f)
-                .requiresCorrectToolForDrops().sound(SoundType.METAL);
+                .requiresCorrectToolForDrops().sound(BlockSoundSets.METAL);
     }
 
     public BlockBehaviour.Properties getProperties() {

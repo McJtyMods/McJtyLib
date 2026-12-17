@@ -47,11 +47,7 @@ public class McJtyLib {
         bus.addListener(GeneralConfig::onFileChange);
 
         if (dist.isClient()) {
-            bus.addListener(ClientSetup::init);
-            bus.addListener(ClientSetup::registerKeyBinds);
-            bus.addListener(ClientSetup::registerPipelines);
-            bus.addListener(ClientSetup::registerClientComponentTooltips);
-//            bus.addListener(MultipartModelLoader::register);
+            ClientSetup.register(bus);
         }
 
         container.registerConfig(ModConfig.Type.CLIENT, GeneralConfig.CLIENT_CONFIG);

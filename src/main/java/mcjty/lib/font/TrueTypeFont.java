@@ -3,8 +3,9 @@ package mcjty.lib.font;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.texture.TextureContents;
+import net.minecraft.client.renderer.texture.TextureProvider2d;
 import net.minecraft.resources.Identifier;
 
 import java.awt.*;
@@ -60,7 +61,7 @@ public class TrueTypeFont implements AutoCloseable {
             for (char ch : line.toCharArray()) {
                 int width = Math.max(1, metrics.charWidth(ch));
                 Identifier texture = glyphs.computeIfAbsent(ch, this::uploadGlyph);
-                graphics.blit(RenderPipelines.GUI_TEXTURED, texture, lineX, lineY, 0, 0, width, metrics.getHeight(), width, metrics.getHeight(), color);
+                graphics.blit(GuiPipeline.TEXTURED, texture, lineX, lineY, 0, 0, width, metrics.getHeight(), width, metrics.getHeight(), color);
                 lineX += metrics.charWidth(ch);
             }
             lineY += metrics.getHeight();
@@ -79,7 +80,12 @@ public class TrueTypeFont implements AutoCloseable {
         var nativeImage = new NativeImage(width, height, false);
         for (int y = 0; y < height; y++) for (int x = 0; x < width; x++) nativeImage.setPixel(x, y, image.getRGB(x, y));
         var location = Identifier.fromNamespaceAndPath("mcjtylib", "font/" + id + "/" + (int)character);
-        Minecraft.getInstance().getTextureManager().register(location, new DynamicTexture(() -> location.toString(), nativeImage));
+        Minecraft.getInstance().getTextureManager().registerProvider(location, new TextureProvider2d() {
+            @Override
+            public TextureContents prepareState(net.minecraft.server.packs.resources.ResourceManager resourceManager, Identifier id) {
+                return new TextureContents(nativeImage, null);
+            }
+        });
         return location;
     }
     public static boolean isSupported(String name) {

@@ -110,7 +110,7 @@ public abstract class BaseRecipeProvider extends RecipeProvider {
         add('b', Items.BUCKET);
         add('T', Items.REDSTONE_TORCH);
         add('D', Blocks.DIRT);
-        add('G', Tags.Items.GLASS_BLOCKS);
+        add('G', net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.Identifier.fromNamespaceAndPath("c", "glass_blocks")));
         add('O', Blocks.OBSIDIAN);
     }
 }

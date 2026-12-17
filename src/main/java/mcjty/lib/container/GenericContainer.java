@@ -234,7 +234,7 @@ public class GenericContainer extends AbstractContainerMenu implements IGenericC
 
     protected Slot createSlot(SlotFactory slotFactory, Player playerEntity, final ResourceHandler<ItemResource> inventory, final int index, final int x, final int y, SlotType slotType) {
         if (inventory == inventories.get(ContainerFactory.CONTAINER_PLAYER)) {
-            return new Slot(playerEntity.getInventory(), index, x, y);
+            return new Slot(playerEntity.getInventory(), index, x, y, index < 9 ? Slot.Section.HOTBAR : Slot.Section.INVENTORY);
         }
         Slot slot;
         if (slotType == SlotType.SLOT_GHOST) {
@@ -243,7 +243,7 @@ public class GenericContainer extends AbstractContainerMenu implements IGenericC
             slot = new GhostOutputSlot(inventory, index, x, y);
         } else if (slotType == SlotType.SLOT_SPECIFICITEM) {
             final SlotDefinition slotDefinition = slotFactory.slotDefinition();
-            slot = new ResourceHandlerSlot(inventory, InventoryTools.modifier(inventory), index, x, y) {
+            slot = new ResourceHandlerSlot(inventory, InventoryTools.modifier(inventory), index, x, y, Slot.Section.CONTAINER) {
                 @Override
                 public boolean mayPlace(@Nonnull ItemStack stack) {
                     return slotDefinition.itemStackMatches(stack);

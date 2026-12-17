@@ -20,7 +20,7 @@ public class CraftingSlot extends ResourceHandlerSlot {
     private int removeCount;
 
     public CraftingSlot(Player playerEntity, ResourceHandler<ItemResource> inventory, GenericTileEntity te, int index, int x, int y) {
-        super(inventory, InventoryTools.modifier(inventory), index, x, y);
+        super(inventory, InventoryTools.modifier(inventory), index, x, y, net.minecraft.world.inventory.Slot.Section.RESULT);
         this.te = te;
         this.player = playerEntity;
     }

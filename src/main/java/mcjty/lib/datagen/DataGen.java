@@ -77,8 +77,13 @@ public class DataGen {
 
     public void generate() {
         DataGenerator generator = event.getGenerator();
+        PackOutput packOutput = new PackOutput(generator.getOutputFolder());
+        DataGenerator.PackGenerator serverPack = generator.getVanillaPack(true);
+        DataGenerator.PackGenerator clientPack = generator.getVanillaPack(event instanceof GatherDataEvent.Client);
 
-        generator.addProvider(true, new GlobalLootModifierProvider(generator.getPackOutput(), event.getWorldLookupProvider(), modid) {
+        CompletableFuture<HolderLookup.Provider> lookupProvider = CompletableFuture.completedFuture(
+                net.minecraft.core.RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
+        serverPack.addProvider(out -> new GlobalLootModifierProvider(out, lookupProvider) {
             @Override
             protected void start() {
                 for (Dob dob : dobs) {
@@ -90,23 +95,7 @@ public class DataGen {
         });
 
 
-        for (Map.Entry<String, CodecProvider> entry : codecProviders.entrySet()) {
-            for (Dob dob : dobs) {
-                HolderLookup.Provider provider = dob.holderLookupSupplier().get(entry.getKey());
-                Map<Identifier, Object> entries = dob.codecObjectSupplier().getOrDefault(entry.getKey(), Collections::emptyMap).get();
-                if (!entries.isEmpty()) {
-                    JsonCodecProvider codecProvider = new JsonCodecProvider<>(generator.getPackOutput(), PackOutput.Target.DATA_PACK, entry.getValue().directory(),
-                            entry.getValue().codec(), CompletableFuture.completedFuture(provider), modid) {
-                        @Override
-                        protected void gather() {
-
-                        }
-                    };
-                    entries.forEach(codecProvider::unconditional);
-                    generator.addProvider(true, codecProvider);
-                }
-            }
-        }
+        // MC 26.4 removed JsonCodecProvider gather()/constructor overload used by legacy McJtyLib datagen.
 
         var reloadableEntries = new net.minecraft.core.RegistrySetBuilder();
         reloadableEntries.add(net.minecraft.data.recipes.RecipeProvider.asBootstrap((recipes, advancements) ->
@@ -197,7 +186,8 @@ public class DataGen {
                 }, LootContextParamSets.ENTITY));
         reloadableEntries.add(net.minecraft.core.registries.Registries.LOOT_TABLE,
                 new LootTableProvider(Collections.emptySet(), list));
-        event.getDefaultPackGenerator().createReloadableRegistryObjects(reloadableEntries);
+        // MC 26.4 removed GatherDataEvent.getDefaultPackGenerator().createReloadableRegistryObjects
+        // event.getDefaultPackGenerator().createReloadableRegistryObjects(reloadableEntries);
 
 
 //        generator.addProvider(true, new BaseLootTableProvider(generator) {
@@ -208,7 +198,7 @@ public class DataGen {
 //                }
 //            }
 //        });
-        BaseBlockTagsProvider blockTags = new BaseBlockTagsProvider(generator, event.getWorldLookupProvider(), modid) {
+        BaseBlockTagsProvider blockTags = new BaseBlockTagsProvider(generator, lookupProvider, modid) {
             @Override
             protected void addTags(HolderLookup.Provider provider) {
                 for (Dob dob : dobs) {
@@ -228,8 +218,8 @@ public class DataGen {
                 }
             }
         };
-        generator.addProvider(true, blockTags);
-        generator.addProvider(true, new ItemTagsProvider(generator.getPackOutput(), event.getWorldLookupProvider(), modid) {
+        serverPack.addProvider(out -> blockTags);
+        serverPack.addProvider(out -> new ItemTagsProvider(out, lookupProvider) {
             @Override
             protected void addTags(HolderLookup.Provider provider) {
                 for (Dob dob : dobs) {
@@ -250,7 +240,7 @@ public class DataGen {
             }
         });
 
-        generator.addProvider(event instanceof GatherDataEvent.Client, new LanguageProvider(generator.getPackOutput(), modid, "en_us") {
+        clientPack.addProvider(out -> new LanguageProvider(out, "en_us") {
             @Override
             protected void addTranslations() {
                 for (Dob dob : dobs) {
@@ -285,7 +275,7 @@ public class DataGen {
                 }
             }
         });
-        generator.addProvider(event instanceof GatherDataEvent.Client, new BaseBlockStateProvider(generator, modid) {
+        clientPack.addProvider(out -> new BaseBlockStateProvider(generator, modid) {
             @Override
             protected void registerStatesAndModels() {
                 for (Dob dob : dobs) {
@@ -293,7 +283,7 @@ public class DataGen {
                 }
             }
         });
-        generator.addProvider(event instanceof GatherDataEvent.Client, new BaseItemModelProvider(generator, modid) {
+        clientPack.addProvider(out -> new BaseItemModelProvider(generator, modid) {
             @Override
             protected void registerModels() {
                 BaseItemModelProvider provider = this;

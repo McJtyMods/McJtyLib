@@ -15,7 +15,7 @@ import javax.annotation.Nonnull;
 public class GhostSlot extends ResourceHandlerSlot {
 
     public GhostSlot(ResourceHandler<ItemResource> inventory, int index, int x, int y) {
-        super(inventory, InventoryTools.modifier(inventory), index, x, y);
+        super(inventory, InventoryTools.modifier(inventory), index, x, y, net.minecraft.world.inventory.Slot.Section.CONTAINER);
     }
 
     @Override

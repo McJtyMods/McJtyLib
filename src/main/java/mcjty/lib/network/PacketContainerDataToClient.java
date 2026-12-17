@@ -34,7 +34,7 @@ public record PacketContainerDataToClient(Identifier containerId, RegistryFriend
                 byte[] bytes = new byte[l];
                 buf.readBytes(bytes);
                 newbuf.writeBytes(bytes);
-                RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(newbuf, buf.registryAccess(), ConnectionType.OTHER);
+                RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(newbuf, buf.registries(), buf.ids(), ConnectionType.OTHER);
                 return new PacketContainerDataToClient(containerId, buffer);
             }
     );
@@ -63,7 +63,7 @@ public record PacketContainerDataToClient(Identifier containerId, RegistryFriend
         byte[] bytes = new byte[l];
         buf.readBytes(bytes);
         newbuf.writeBytes(bytes);
-        RegistryFriendlyByteBuf  buffer = new RegistryFriendlyByteBuf(newbuf, buf.registryAccess(), ConnectionType.OTHER);
+        RegistryFriendlyByteBuf  buffer = new RegistryFriendlyByteBuf(newbuf, buf.registries(), buf.ids(), ConnectionType.OTHER);
         return new PacketContainerDataToClient(containerId, buffer);
     }
 

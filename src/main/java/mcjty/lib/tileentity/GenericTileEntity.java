@@ -181,10 +181,12 @@ public class GenericTileEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+    public CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.Provider provider) {
         CompoundTag tag = super.getUpdateTag(provider);
         CompoundTag client = new CompoundTag();
-        saveClientDataToNBT(client, provider);
+        if (provider instanceof HolderLookup.Provider lookup) {
+            saveClientDataToNBT(client, lookup);
+        }
         tag.put("mcjtylib_client", client);
         return tag;
     }
@@ -197,7 +199,9 @@ public class GenericTileEntity extends BlockEntity {
     @Override
     public void handleUpdateTag(net.minecraft.world.level.storage.ValueInput input) {
         super.handleUpdateTag(input);
-        loadClientDataFromNBT(input.read("mcjtylib_client", CompoundTag.CODEC).orElseGet(CompoundTag::new), input.lookup());
+        if (input.lookup() instanceof HolderLookup.Provider lookup) {
+            loadClientDataFromNBT(input.read("mcjtylib_client", CompoundTag.CODEC).orElseGet(CompoundTag::new), lookup);
+        }
     }
 
     //    public void setInfused(int infused) {

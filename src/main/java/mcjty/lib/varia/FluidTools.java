@@ -14,7 +14,6 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.transfer.fluid.FluidUtil;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -110,20 +109,20 @@ public class FluidTools {
         Fluid fluid = fluidstate.getType();
 
         if (blockstate.getBlock() instanceof LiquidBlock) {
-            FluidStack stack = new FluidStack(fluid, FluidType.BUCKET_VOLUME);
+            FluidStack stack = new FluidStack(fluid, 1000);
             if (action.test(stack)) {
                 clearBlock.run();
             }
             return stack;
         } else if (blockstate.getBlock() instanceof BucketPickup && fluid != Fluids.EMPTY) {
-            FluidStack stack = new FluidStack(fluid, FluidType.BUCKET_VOLUME);
+            FluidStack stack = new FluidStack(fluid, 1000);
             if (action.test(stack)) {
                 ItemStack fluidBucket = ((BucketPickup) blockstate.getBlock()).pickupBlock(null, world, pos, blockstate);
-                return FluidUtil.getFirstStackContained(fluidBucket).copyWithAmount(FluidType.BUCKET_VOLUME);
+                return FluidUtil.getFirstStackContained(fluidBucket).copyWithAmount(1000);
             }
             return stack;
         } else if (blockstate.getBlock() instanceof BucketPickup) { // @todo 1.20 right?
-            FluidStack stack = new FluidStack(Fluids.WATER, FluidType.BUCKET_VOLUME);
+            FluidStack stack = new FluidStack(Fluids.WATER, 1000);
             if (action.test(stack)) {
                 BlockEntity tileentity = blockstate.getBlock() instanceof EntityBlock ? world.getBlockEntity(pos) : null;
                 Block.dropResources(blockstate, world, pos, tileentity);

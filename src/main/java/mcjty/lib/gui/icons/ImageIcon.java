@@ -115,7 +115,7 @@ public class ImageIcon implements IIcon, Cloneable {
     @Override
     public void draw(Screen gui, GuiGraphicsExtractor graphics, int x, int y) {
 
-        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, image, x, y, u, v, width, height, 256, 256);
+        graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, image, x, y, u, v, width, height, 256, 256);
         if (overlays != null) {
             for (IIcon icon : overlays) {
                 icon.draw(gui, graphics, x, y);

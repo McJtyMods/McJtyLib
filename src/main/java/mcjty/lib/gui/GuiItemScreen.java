@@ -122,8 +122,8 @@ public abstract class GuiItemScreen extends Screen {
     protected abstract void renderInternal(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick);
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int pMouseX, int pMouseY, float pPartialTick) {
-        super.extractRenderState(graphics, pMouseX, pMouseY, pPartialTick);
-        renderInternal(graphics, pMouseX, pMouseY, pPartialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        renderInternal(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
     }
 }

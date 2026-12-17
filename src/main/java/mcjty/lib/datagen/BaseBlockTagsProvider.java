@@ -13,7 +13,7 @@ import java.util.function.Supplier;
 public class BaseBlockTagsProvider extends BlockTagsProvider {
 
     public BaseBlockTagsProvider(DataGenerator pGenerator, CompletableFuture<HolderLookup.Provider> lookupProvider, String modId) {
-        super(pGenerator.getPackOutput(), lookupProvider, modId);
+        super(new net.minecraft.data.PackOutput(pGenerator.getOutputFolder()), lookupProvider);
     }
 
     @Override

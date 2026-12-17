@@ -9,7 +9,7 @@ public class MultipartBlock {}/* extends Block implements WailaInfoProvider, TOP
         super(BlockBehaviour.Properties.of(Material.METAL)
                 .strength(2.0f)
                 .noOcclusion()
-                .sound(SoundType.METAL));
+                .sound(BlockSoundSets.METAL));
         setRegistryName(McJtyLib.MODID, "multipart");
     }
 

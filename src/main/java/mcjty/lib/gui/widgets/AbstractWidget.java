@@ -334,14 +334,14 @@ public abstract class AbstractWidget<P extends AbstractWidget<P>> implements Wid
         int yy = y + bounds.y;
         if (background1 != null) {
             if (background2 == null) {
-                graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, background1, xx, yy, 0, 0, w, h, 256, 256);
+                graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, background1, xx, yy, 0, 0, w, h, 256, 256);
             } else {
                 if (background2Horizontal) {
-                    graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, background1, xx, yy, 0, 0, backgroundOffset, h, 256, 256);
-                    graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, background2, xx + backgroundOffset, yy, 0, 0, w - backgroundOffset, h, 256, 256);
+                    graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, background1, xx, yy, 0, 0, backgroundOffset, h, 256, 256);
+                    graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, background2, xx + backgroundOffset, yy, 0, 0, w - backgroundOffset, h, 256, 256);
                 } else {
-                    graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, background1, xx, yy, 0, 0, w, backgroundOffset, 256, 256);
-                    graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, background2, xx, yy + backgroundOffset, 0, 0, w, h - backgroundOffset, 256, 256);
+                    graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, background1, xx, yy, 0, 0, w, backgroundOffset, 256, 256);
+                    graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, background2, xx, yy + backgroundOffset, 0, 0, w, h - backgroundOffset, 256, 256);
                 }
             }
         } else if (filledRectThickness > 0) {

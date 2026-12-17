@@ -21,7 +21,6 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.fluids.FluidStack;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -73,7 +72,7 @@ public class RenderHelper {
         if (object instanceof Block block) return renderObject(graphics, x, y, new ItemStack(block), highlight);
         if (object instanceof FluidStack fluid) return renderFluidStack(graphics, fluid, x, y, highlight);
         if (object instanceof TextureAtlasSprite sprite) {
-            graphics.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, sprite, x, y, 16, 16);
+            graphics.blitSprite(net.minecraft.client.gui.GuiPipeline.TEXTURED, sprite, x, y, 16, 16);
             return true;
         }
         if (object instanceof Entity entity) {
@@ -99,7 +98,7 @@ public class RenderHelper {
         if (fluid.isEmpty()) return false;
         var model = Minecraft.getInstance().getModelManager().getFluidStateModelSet().get(fluid.getFluid().defaultFluidState());
         int color = model.fluidTintSource() == null ? 0xffffffff : model.fluidTintSource().colorAsStack(fluid);
-        graphics.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, model.stillMaterial().sprite(), x, y, 16, 16, color);
+        graphics.blitSprite(net.minecraft.client.gui.GuiPipeline.TEXTURED, model.stillMaterial().sprite(), x, y, 16, 16, color);
         return true;
     }
     public static int renderText(GuiGraphicsExtractor graphics, int x, int y, String text) { return renderText(graphics, x, y, text, 0xffffffff); }

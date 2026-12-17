@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.StagedVertexBuffer;
 import net.minecraft.client.renderer.rendertype.PreparedRenderType;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -50,7 +51,7 @@ public interface RenderBufferSource {
         public void endBatch() {
             vertices.upload();
             try (var pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
-                    () -> "McJtyLib immediate geometry", target.getColorTextureView(), Optional.empty(),
+                    () -> "McJtyLib immediate geometry", RenderPassLayouts.COLOR_DEPTH, target.getColorTextureView(), Optional.empty(),
                     target.getDepthTextureView(), OptionalDouble.empty())) {
                 for (int i = 0; i < draws.size(); i++) {
                     var info = vertices.getExecuteInfo(draws.get(i));

@@ -350,8 +350,8 @@ public class FloatField extends AbstractWidget<FloatField> {
                 int selectionStart = getSelectionStart();
                 int selectionEnd = getSelectionEnd();
 
-                int renderedStart = Mth.clamp(selectionStart - startOffset, 0, renderedText.length());
-                int renderedEnd = Mth.clamp(selectionEnd - startOffset, 0, renderedText.length());
+                int renderedStart = Math.clamp(selectionStart - startOffset, 0, renderedText.length());
+                int renderedEnd = Math.clamp(selectionEnd - startOffset, 0, renderedText.length());
 
                 String renderedSelection = renderedText.substring(renderedStart, renderedEnd);
                 String renderedPreSelection = renderedText.substring(0, renderedStart);

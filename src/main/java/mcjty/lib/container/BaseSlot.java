@@ -14,7 +14,7 @@ public class BaseSlot extends ResourceHandlerSlot {
     private final GenericTileEntity te;
 
     public BaseSlot(ResourceHandler<ItemResource> inventory, GenericTileEntity te, int index, int x, int y) {
-        super(inventory, InventoryTools.modifier(inventory), index, x, y);
+        super(inventory, InventoryTools.modifier(inventory), index, x, y, net.minecraft.world.inventory.Slot.Section.CONTAINER);
         this.te = te;
     }
 

@@ -30,7 +30,7 @@ public abstract class BaseBlockStateProvider extends BlockStateProvider {
     }
 
     public BaseBlockStateProvider(DataGenerator gen, String modid) {
-        super(gen.getPackOutput(), modid);
+        super(new net.minecraft.data.PackOutput(gen.getOutputFolder()), modid);
     }
 
     public void simpleBlockC(Block block, Consumer<BlockModelBuilder> consumer) {

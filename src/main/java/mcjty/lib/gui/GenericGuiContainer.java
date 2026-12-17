@@ -35,7 +35,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 
 import javax.annotation.Nonnull;
@@ -128,7 +130,7 @@ public abstract class GenericGuiContainer<T extends GenericTileEntity, C extends
     }
 
     @Override
-    protected void extractLabels(@Nonnull GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(@Nonnull GuiGraphicsExtractor graphics) {
         getWindowManager().drawTooltips(graphics);
     }
 
@@ -153,45 +155,38 @@ public abstract class GenericGuiContainer<T extends GenericTileEntity, C extends
     }
 
     @Override
-    public void extractRenderState(@Nonnull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractRenderState(@Nonnull GuiGraphicsExtractor graphics) {
         if (window == null) {
             return;
         }
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+        float partialTicks = graphics.partialTicks();
         // Subclass hooks refresh widgets and request server data as well as drawing.
         renderBg(graphics, partialTicks, mouseX, mouseY);
-        super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
-        this.extractTooltip(graphics, mouseX, mouseY);
+        super.extractRenderState(graphics);
         drawStackTooltips(graphics, mouseX, mouseY);
-    }
-
-
-    @Override
-    public void extractSlot(@Nonnull GuiGraphicsExtractor graphics, @Nonnull Slot slot, int mouseX, int mouseY) {
-        // Prevent slots from being rendered if they are (partially) covered by a modal window
-        if (!isPartiallyCoveredByModalWindow(slot)) {
-            super.extractSlot(graphics, slot, mouseX, mouseY);
-        }
     }
 
     @Nullable
     @Override
-    public Slot getHoveredSlot() {
-        Slot slot = super.getHoveredSlot();
-        if (slot == null) {
+    protected SlotWidget getHoveredSlot() {
+        SlotWidget widget = super.getHoveredSlot();
+        if (widget == null) {
             return null;
         }
-        if (isPartiallyCoveredByModalWindow(slot)) {
+        Slot slot = widget.slot();
+        if (slot != null && isPartiallyCoveredByModalWindow(slot)) {
             return null;
         }
-        return slot;
+        return widget;
     }
 
-    @Override
     public boolean isHovering(@Nonnull Slot slotIn, double mouseX, double mouseY) {
         if (isPartiallyCoveredByModalWindow(slotIn)) {
             return false;
         }
-        return super.isHovering(slotIn, mouseX, mouseY);
+        return super.isHovering(slotIn.x, slotIn.y, 16, 16, mouseX, mouseY);
     }
 
     private boolean isPartiallyCoveredByModalWindow(Slot slotIn) {
@@ -336,7 +331,7 @@ public abstract class GenericGuiContainer<T extends GenericTileEntity, C extends
     public void keyTypedFromEvent(int keyCode, int scanCode) {
         if (window != null) {
             if (getWindowManager().keyTyped(keyCode, scanCode)) {
-                super.keyPressed(new net.minecraft.client.input.KeyEvent(keyCode, scanCode, 0)); // @todo 1.14: modifiers?
+                super.keyPressed(new net.minecraft.client.input.KeyEvent(keyCode, scanCode, 0, false)); // @todo 1.14: modifiers?
             }
         }
     }
@@ -346,7 +341,7 @@ public abstract class GenericGuiContainer<T extends GenericTileEntity, C extends
         if (window != null) {
             if (getWindowManager().charTyped(codePoint)) {
                 // @todo 1.14?
-//                super.keyPressed(new net.minecraft.client.input.KeyEvent(keyCode, scanCode, 0)); // @todo 1.14: modifiers?
+//                super.keyPressed(new net.minecraft.client.input.KeyEvent(keyCode, scanCode, 0, false)); // @todo 1.14: modifiers?
             }
         }
     }
@@ -383,14 +378,14 @@ public abstract class GenericGuiContainer<T extends GenericTileEntity, C extends
 
     // Register a container/gui on the client side
     public static <C extends GenericContainer, S extends GenericGuiContainer<T,C>, T extends GenericTileEntity> void register(
-            RegisterMenuScreensEvent event,
+            RegisterEvent event,
             MenuType<C> type,
             GuiSupplier<C, S, T> guiSupplier) {
         MenuScreens.ScreenConstructor<C, S> factory = (container, inventory, title) -> {
             BlockEntity te = SafeClientTools.getClientWorld().getBlockEntity(container.getPos());
             return Tools.safeMap(te, (T tile) -> guiSupplier.create(tile, container, inventory), "Invalid be entity!");
         };
-        event.register(type, factory);
+        event.register(ClientRegistries.MENU_SCREEN, helper -> helper.register(net.minecraft.core.registries.BuiltInRegistries.MENU.getKey(type), factory));
     }
 
     @FunctionalInterface

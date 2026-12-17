@@ -1,32 +1,10 @@
-buildscript {
-    repositories {
-        maven { url = 'https://maven.firstdark.dev/releases' }
-        mavenCentral()
-        gradlePluginPortal()
-    }
-    dependencies {
-        classpath 'com.hypherionmc.modutils:modpublisher:2.2.1'
-    }
-}
-
 plugins {
     id 'java-library'
     id 'eclipse'
     id 'idea'
     id 'maven-publish'
-    id 'net.neoforged.gradle.userdev' version '7.1.39'
+    id 'net.neoforged.moddev' version '2.0.150'
 }
-
-apply plugin: 'com.hypherionmc.modutils.modpublisher'
-
-// Use the same workspace script for integrated and standalone checkouts.
-def sharedTools = [
-        rootProject.file('gradletools.gradle'),
-        file('../Multi_neo/gradletools.gradle'),
-        file('../gradletools.gradle'),
-        file('gradletools.gradle')
-].find { it.isFile() }
-apply from: sharedTools ?: 'https://raw.githubusercontent.com/McJtyMods/MultiWorkspace/26.3_neo/gradletools.gradle'
 
 group = "com.github.mcjty"
 base.archivesName = "mcjtylib"
@@ -48,26 +26,69 @@ configurations {
     gametestRuntimeOnly.extendsFrom runtimeOnly
 }
 
-repos()
-at()
-runs()
-// The shared script also defines a helper closure named 'runs'.
-extensions.getByName('runs').named('gameTestServer') {
-    modSource sourceSets.gametest
-    argument '--test'
-    argument 'mcjtylib:*'
+repositories {
+    mavenCentral()
+    maven { url "https://maven.blamejared.com" }
+    maven { url "https://maven.k-4u.nl" }
+    maven { url 'https://maven.minecraftforge.net/' }
+    maven { url "https://maven.theillusivec4.top/" }
+    maven { url "https://cursemaven.com" }
 }
-jars()
+
+neoForge {
+    version = project.neo_version
+    accessTransformers {
+        file('src/main/resources/META-INF/accesstransformer.cfg')
+    }
+    runs {
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            systemProperty 'forge.logging.console.level', 'debug'
+        }
+        client {
+            client()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+        server {
+            server()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            programArgument '--nogui'
+        }
+    }
+    mods {
+        "${project.mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+sourceSets.main.resources {
+    srcDir 'src/generated/resources'
+    exclude '.cache/**'
+}
 
 dependencies {
-    mc()
-    top()
-    jei()
+    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+    compileOnly "mcjty.theoneprobe:theoneprobe:${top_version}"
     testImplementation 'org.junit.jupiter:junit-jupiter:5.12.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.12.2'
 }
 
-
+jar {
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    manifest {
+        attributes([
+                "Specification-Title"     : project.mod_id,
+                "Specification-Vendor"    : 'McJty',
+                "Specification-Version"   : "1",
+                "Implementation-Title"    : project.name,
+                "Implementation-Version"  : project.jar.archiveVersion,
+                "Implementation-Vendor"   : 'McJty',
+                "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+        ])
+    }
+}
 
 task apiJar(type: Jar) {
     archiveClassifier = "api"
@@ -89,15 +110,6 @@ publishing {
         pom {
             name = 'McJtyLib'
             description = 'Base mod for all McJty tech mods'
-            scm {
-                url = 'https://github.com/McJtyMods/McJtyLib'
-                connection = 'scm:git:git@github.com:McJtyMods/McJtyLib.git'
-                developerConnection = 'scm:git:git@github.com:McJtyMods/McJtyLib.git'
-            }
-            issueManagement {
-                system = 'github'
-                url = 'https://github.com/McJtyMods/McJtyLib/issues'
-            }
             licenses {
                 license {
                     name = 'MIT'
@@ -113,22 +125,7 @@ publishing {
             }
         }
     }
-    repositories {
-        if (System.getenv('local_maven') != null) {
-            maven {
-                name = 'local'
-                url = 'file://' + System.getenv('local_maven')
-            }
-        }
-    }
 }
-
-
-modpublisher(['the-one-probe'], [], ['the-one-probe'], [], [])
-
-
-
-sourceSets.main.resources.srcDir 'src/generated/resources'
 
 tasks.named('test') { useJUnitPlatform() }
 

@@ -432,21 +432,11 @@ public class Window {
     }
 
     private int getRelativeX() {
-        int windowWidth = gui.getMinecraft().getWindow().getScreenWidth();
-        if (windowWidth == 0) {
-            return 0;
-        } else {
-            return (int) gui.getMinecraft().mouseHandler.xpos() * gui.width / windowWidth;
-        }
+        return (int) gui.getMinecraft().mouseHandler.getScaledXPos(gui.getMinecraft().getWindow());
     }
 
     private int getRelativeY() {
-        int windowHeight = gui.getMinecraft().getWindow().getScreenHeight();
-        if (windowHeight == 0) {
-            return 0;
-        } else {
-            return (int) gui.getMinecraft().mouseHandler.ypos() * gui.height / windowHeight;
-        }
+        return (int) gui.getMinecraft().mouseHandler.getScaledYPos(gui.getMinecraft().getWindow());
     }
 
     public Window addFocusEvent(FocusEvent event) {

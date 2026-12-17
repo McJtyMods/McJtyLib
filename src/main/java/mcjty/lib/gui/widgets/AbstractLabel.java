@@ -151,7 +151,7 @@ public abstract class AbstractLabel<P extends AbstractLabel<P>> extends Abstract
 
             int xx = x + bounds.x + (bounds.width-iw) / 2;
             int yy = y + bounds.y + (bounds.height-ih) / 2;
-            graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, image, xx, yy, u, v, iw, ih, 256, 256);
+            graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, image, xx, yy, u, v, iw, ih, 256, 256);
         }
 
         int col = getColor();

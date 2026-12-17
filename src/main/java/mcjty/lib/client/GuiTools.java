@@ -34,8 +34,7 @@ public class GuiTools {
         }
 
         MouseHandler mouse = mc.mouseHandler;
-        int mouseX = (int) (mouse.xpos());
-        return mouseX * gui.width / mainWidth;
+        return (int) mouse.getScaledXPos(mc.getWindow());
     }
 
     public static int getRelativeY(Screen gui) {
@@ -47,8 +46,7 @@ public class GuiTools {
         }
 
         MouseHandler mouse = mc.mouseHandler;
-        int mouseY = (int) (mouse.ypos());
-        return mouseY * gui.height / mainHeight;
+        return (int) mouse.getScaledYPos(mc.getWindow());
     }
 
     public static boolean openRemoteGui(@Nonnull Player player, @Nullable ResourceKey<Level> dimensionType, @Nonnull BlockPos pos) {
@@ -91,10 +89,27 @@ public class GuiTools {
 
         CompoundTag written = te.saveWithoutMetadata(world.registryAccess());
 
-        player.openMenu(provider.apply(te), buf -> {
-            buf.writeBlockPos(pos);
-            buf.writeIdentifier(world.dimension().identifier());
-            buf.writeNbt(written);
+        MenuProvider baseProvider = provider.apply(te);
+        final ResourceKey<Level> finalDim = world.dimension();
+        player.openMenu(new MenuProvider() {
+            @Override
+            public void writeClientSideData(net.minecraft.server.level.ServerPlayer sp, AbstractContainerMenu menu, net.minecraft.network.RegistryFriendlyByteBuf buf) {
+                buf.writeBlockPos(pos);
+                buf.writeIdentifier(finalDim.identifier());
+                buf.writeNbt(written);
+            }
+
+            @Nonnull
+            @Override
+            public Component getDisplayName() {
+                return baseProvider.getDisplayName();
+            }
+
+            @Nullable
+            @Override
+            public AbstractContainerMenu createMenu(int id, @Nonnull Inventory inventory, @Nonnull Player p) {
+                return baseProvider.createMenu(id, inventory, p);
+            }
         });
         return true;
     }

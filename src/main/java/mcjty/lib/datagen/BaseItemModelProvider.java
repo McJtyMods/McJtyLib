@@ -16,7 +16,7 @@ public abstract class BaseItemModelProvider extends ModelProvider {
 
 
     public BaseItemModelProvider(DataGenerator generator, String modid) {
-        super(generator.getPackOutput(), modid, "item");
+        super(new net.minecraft.data.PackOutput(generator.getOutputFolder()), modid, "item");
     }
 
     public void parentedBlock(Block block) {
