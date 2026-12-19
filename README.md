@@ -17,7 +17,7 @@ The build applies the integrated workspace's `gradletools.gradle`, the sibling
 `26.3_fabric` script in that order. No copied script is needed inside this checkout.
 Java 25, Gradle 9.6.0 and Loom 1.17.21 match the 26.3 workspace.
 
-For integrated development, open `../Multi_fabric/build.gradle` and run `:workspace:runClient` or `:workspace:runServer`. TOP can be supplied from another Fabric checkout with `-Pmod.TheOneProbe=/data/Projects/26.3/TheOneProbe_fabric`.
+For integrated development, open `../build.gradle` and run `:workspace:runClient` or `:workspace:runServer`. TOP can be supplied from another Fabric checkout with `-Pmod.TheOneProbe=/path/to/TheOneProbe`.
 
 Run `./gradlew -PtransferTests runDatagenTest` to exercise recipe, advancement,
 loot, global-function and client-model generation. Output stays under `build/`.
