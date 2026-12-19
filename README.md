@@ -5,7 +5,7 @@ Companion library for McJty mods (RFTools, Deep Resonance).
 
 This branch targets Minecraft 26.3 / NeoForge 26.3.0.83 and McJtyLib 26.3-11.0.0. Use Java 25; the wrapper uses Gradle 9.2.1 and NeoGradle 7.1.39.
 
-Build settings come from MultiWorkspace's `26.3_neo/gradletools.gradle`. An integrated build applies the root workspace script. A standalone build automatically finds `../Multi_neo/gradletools.gradle`, or `../gradletools.gradle` for a nested checkout. Without a local workspace, it uses the remote 26.3 branch. No copied script is needed inside McJtyLib.
+Build settings come from MultiWorkspace's `26.3_neo/gradletools.gradle`. An integrated build applies the root workspace script. A standalone build automatically finds `../gradletools.gradle` for a nested checkout or `../Multi_neo/gradletools.gradle` in the legacy layout. Without a local workspace, it uses the remote 26.3 branch. No copied script is needed inside McJtyLib.
 
 ```sh
 ./gradlew build apiJar
