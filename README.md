@@ -12,9 +12,9 @@ That opt-in test mod checks item rollback and commit notifications, fluid rollba
 
 ## Shared build settings
 
-The build applies [MultiWorkSpace's shared Fabric 26.2 script](https://github.com/McJtyMods/MultiWorkSpace/blob/26.2_fabric/gradletools.gradle) directly from the remote branch, both standalone and in the workspace. No local copy is needed.
+The build applies [MultiWorkSpace's shared Fabric 26.2 script](https://github.com/McJtyMods/MultiWorkSpace/blob/26.2_fabric/gradletools.gradle) from the workspace or the parent directory when available. Standalone checkouts fall back to the remote branch. No local copy is needed.
 
-For integrated development, open `../Multi_fabric/build.gradle` and run `:workspace:runClient` or `:workspace:runServer`. TOP can be supplied from another Fabric checkout with `-Pmod.TheOneProbe=/data/Projects/Top26_2_fabric`.
+For integrated development, open `../build.gradle` and run `:workspace:runClient` or `:workspace:runServer`. TOP can be supplied from another Fabric checkout with `-Pmod.TheOneProbe=/path/to/TheOneProbe`.
 
 ## Downstream Fabric ports
 
