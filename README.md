@@ -12,15 +12,9 @@ That opt-in test mod checks item rollback and commit notifications, fluid rollba
 
 ## Shared build settings
 
-The build uses MultiWorkSpace's root `gradletools.gradle`, then an optional standalone local copy, then the remote `26.1.2_fabric` script. While the workspace branch is unpublished, run this from the standalone library checkout:
+The build uses MultiWorkSpace's root `gradletools.gradle`, then an optional standalone local copy, then the remote `26.1.2_fabric` script. A nested checkout uses the parent `../gradletools.gradle` directly.
 
-```sh
-cp ../Multi_fabric/gradletools.gradle gradletools.gradle
-```
-
-Keep the files byte-for-byte identical. Exclude `/gradletools.gradle` in `.git/info/exclude`. This local build aid must not be committed or pushed.
-
-For integrated development, open `../Multi_fabric/build.gradle`. The workspace uses Jenkins McJtyLib and TOP artifacts by default. Add `-PsourceLibraries` to include the sibling library source projects for `:workspace:runClient`, `:workspace:runServer` and library build tasks. Override TOP's source location with `-Pmod.TheOneProbe=<path>`. Standalone builds use the compatible Jenkins TOP runtime pinned by the shared script.
+For integrated development, open `../build.gradle`. The workspace uses the included McJtyLib and The One Probe source projects automatically.
 
 ## Downstream Fabric ports
 
@@ -43,13 +37,13 @@ This branch starts from the 26.2 Fabric port. Minecraft advancement imports, cam
 The full integrated Gradle build now passes against the pinned Minecraft 26.1.2 Fabric dependencies:
 
 ```sh
-cd ../Multi_fabric
-./gradlew -PsourceLibraries :TheOneProbe:build :TheOneProbe:gametestClasses :McJtyLib:build :workspace:classes
+cd ..
+./gradlew :TheOneProbe:build :TheOneProbe:gametestClasses :McJtyLib:build :workspace:classes
 ```
 
 Both mods build, their access wideners validate, TOP's game-test sources compile, and all four McJtyLib JUnit regression tests pass. McJtyLib explicitly widens the block-entity supplier and constructor required by its registry helpers on Fabric 26.1.2. TOP's client game test also passes on this Minecraft version, exercising its real client and integrated server.
 
-Native Fabric transfer regression checks also passed with both McJtyLib and TOP loaded; the log confirms McJtyLib registered its TOP provider. Run them from `../Multi_fabric` with `./gradlew -PsourceLibraries -PtransferTests :McJtyLib:runTransferTest`.
+Native Fabric transfer regression checks also passed with both McJtyLib and TOP loaded; the log confirms McJtyLib registered its TOP provider. Run them from the workspace root with `./gradlew -PtransferTests :McJtyLib:runTransferTest`.
 
 TOP's client game test also passed with McJtyLib and JEI added to its runtime through a temporary Gradle init script, confirming the combined client/server runtime and TOP addon registration.
 
