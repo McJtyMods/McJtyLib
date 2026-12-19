@@ -5,7 +5,7 @@ Companion library for all my mods (RFTools, Deep Resonance)
 
 This branch targets Minecraft 26.2 / NeoForge and requires Java 25. Build with `./gradlew build`. The `check` lifecycle runs JUnit regression tests (`portingRegression` is an alias for `test`), covering transaction rollback, NBT conversion, and model JSON without launching Minecraft.
 
-Build settings come from MultiWorkspace's `26.2_neo/gradletools.gradle`. In the integrated workspace the root script is applied directly. Standalone builds also check the sibling `../Multi_neo/gradletools.gradle`, or an explicit `-Pgradletools_path`. For isolated work before that script is published, copy `../Multi_neo/gradletools.gradle` into this directory and locally exclude it with `.git/info/exclude`; keep the two files identical. Do not commit or push the local copy.
+Build settings come from MultiWorkspace's `26.2_neo/gradletools.gradle`. In the integrated workspace the root script is applied directly. Standalone builds also check the parent `../gradletools.gradle`, the sibling `../Multi_neo/gradletools.gradle`, or an explicit `-Pgradletools_path`. For isolated work before that script is published, copy `../Multi_neo/gradletools.gradle` into this directory and locally exclude it with `.git/info/exclude`; keep the two files identical. Do not commit or push the local copy.
 
 TOP and JEI use real 26.2 artifacts. Patchouli's old API is no longer loaded; manual requests display an unavailable message until a compatible 26.2 integration can be added.
 
