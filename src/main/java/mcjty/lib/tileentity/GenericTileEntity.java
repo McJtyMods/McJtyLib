@@ -229,7 +229,7 @@ public class GenericTileEntity extends BlockEntity {
     }
 
     public boolean canPlayerAccess(Player player) {
-        return !isRemoved()
+        return level == player.level() && !isRemoved()
                 && player.distanceToSqr(
                                 new Vec3(
                                                 worldPosition.getX(),
@@ -237,6 +237,14 @@ public class GenericTileEntity extends BlockEntity {
                                                 worldPosition.getZ())
                                         .add(new Vec3(0.5D, 0.5D, 0.5D)))
                         <= 64D;
+    }
+
+    /**
+     * Opt in only for direct world interactions. Check the command and the player's
+     * access to the block being interacted with. Menu commands are denied by default.
+     */
+    public boolean canExecuteWithoutMenu(String command, Player player, TypedMap params) {
+        return false;
     }
 
     @Override

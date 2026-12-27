@@ -2,9 +2,9 @@ package mcjty.lib.network;
 
 import java.util.Optional;
 import mcjty.lib.McJtyLib;
+import mcjty.lib.container.GenericContainer;
 import mcjty.lib.tileentity.GenericTileEntity;
 import mcjty.lib.typed.TypedMap;
-import mcjty.lib.varia.LevelTools;
 import mcjty.lib.varia.Logging;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -14,13 +14,12 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 /**
- * This is a packet that can be used to send a command from the client side (typically the GUI) to
- * a be entity on the server side that implements CommandHandler. This will call 'execute()' on
- * that command handler.
+ * A machine command for the sender's open menu or an explicitly supported in-world interaction.
  */
 public record PacketServerCommandTyped(BlockPos pos, ResourceKey<Level> dimensionId, String command, TypedMap params) implements CustomPacketPayload {
 
@@ -49,25 +48,40 @@ public record PacketServerCommandTyped(BlockPos pos, ResourceKey<Level> dimensio
     }
 
     public void handle(PayloadContext ctx) {
-        ctx.enqueueWork(() -> {
-            Player player = ctx.player();
-            Level world;
-            if (dimensionId == null) {
-                world = player.getCommandSenderWorld();
-            } else {
-                world = LevelTools.getLevel(player.level(), dimensionId);
-            }
-            if (world == null) {
+        ctx.enqueueWork(() -> execute(ctx.player()));
+    }
+
+    private void execute(Player player) {
+        if (!(player instanceof ServerPlayer) || !player.isAlive() || player.isSpectator()) {
+            return;
+        }
+
+        // Only a server-opened menu can authorize a different level (e.g. a linked tablet).
+        Level world = player.level();
+        GenericTileEntity target;
+        if (player.containerMenu instanceof GenericContainer menu) {
+            target = menu.getBe();
+            if (menu.getPlayer() != player || target == null || !pos.equals(menu.getPos())) {
                 return;
             }
-            if (world.hasChunkAt(pos)) {
-                if (world.getBlockEntity(pos) instanceof GenericTileEntity generic) {
-                    if (generic.executeServerCommand(command, player, params)) {
-                        return;
-                    }
-                }
-                Logging.log("Command " + command + " was not handled!");
+            world = target.getLevel();
+            if (world == null || target.isRemoved() || !world.hasChunkAt(pos)
+                    || world.getBlockEntity(pos) != target || !menu.stillValid(player)) {
+                return;
             }
-        });
+        } else if (player.containerMenu == player.inventoryMenu && world.hasChunkAt(pos)
+                && world.getBlockEntity(pos) instanceof GenericTileEntity machine
+                && !machine.isRemoved() && machine.canExecuteWithoutMenu(command, player, params)) {
+            target = machine;
+        } else {
+            return;
+        }
+
+        if (!world.dimension().equals(dimensionId == null ? player.level().dimension() : dimensionId)) {
+            return;
+        }
+        if (!target.executeServerCommand(command, player, params)) {
+            Logging.log("Command " + command + " was not handled!");
+        }
     }
 }

@@ -1,3 +1,6 @@
+1.21.1-9.0.24-fabric:
+- Fixed a multiplayer security issue with machine controls.
+
 1.21.1-9.0.23-fabric:
 - Maintenance release for Minecraft 1.21.1 on Fabric.
 
