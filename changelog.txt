@@ -1,3 +1,6 @@
+1.21-9.0.24:
+- Fixed a multiplayer security issue with machine controls.
+
 1.21-9.0.23:
 - Fixed an error when reloading McJtyLib's config on dedicated servers (#182)
 
