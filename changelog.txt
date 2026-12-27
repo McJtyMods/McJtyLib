@@ -1,3 +1,6 @@
+26.2-10.0.6:
+- Fixed a multiplayer security issue with machine controls.
+
 26.2-10.0.5:
 - Fixed an error when reloading McJtyLib's config on dedicated servers (#182)
 
