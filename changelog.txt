@@ -1,3 +1,6 @@
+1.20-8.0.13:
+- Fixed a multiplayer security issue with machine controls.
+
 1.20-8.0.12:
 - Fixed item icons and stack counts covering tooltips in the RFTools Storage Scanner.
 
